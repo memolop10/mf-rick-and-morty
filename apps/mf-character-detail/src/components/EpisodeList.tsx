@@ -1,4 +1,4 @@
-import { Alert, Button, Card, List, Skeleton, Tag, Typography, theme } from 'antd';
+import { Alert, Button, Card, Listy, Skeleton, Tag, Typography, theme } from 'antd';
 import type { Episode } from '@rm/shared';
 
 const { Text } = Typography;
@@ -34,21 +34,32 @@ export default function EpisodeList({ episodes, loading, isError, onRetry }: Epi
       ) : loading ? (
         <Skeleton active paragraph={{ rows: 5 }} />
       ) : (
-        <List
-          size="small"
-          dataSource={episodes ?? []}
-          renderItem={(episode) => (
-            <List.Item>
-              <List.Item.Meta
-                avatar={<Tag color="processing">{episode.episode}</Tag>}
-                title={<Text>{episode.name}</Text>}
-                description={
-                  <Text type="secondary" style={{ fontSize: 12 }}>
-                    {episode.air_date}
-                  </Text>
-                }
-              />
-            </List.Item>
+        // `Listy` sustituye al `List` de antd, deprecado desde la 6.6.
+        <Listy
+          items={episodes ?? []}
+          rowKey="id"
+          itemRender={(episode: Episode, index: number) => (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                gap: token.marginSM,
+                paddingBlock: token.paddingXS,
+                borderTop: index === 0 ? undefined : `1px solid ${token.colorSplit}`,
+              }}
+            >
+              <Tag color="processing" style={{ marginInlineEnd: 0, flex: '0 0 auto' }}>
+                {episode.episode}
+              </Tag>
+              <div style={{ minWidth: 0 }}>
+                <Text strong ellipsis={{ tooltip: episode.name }} style={{ display: 'block' }}>
+                  {episode.name}
+                </Text>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {episode.air_date}
+                </Text>
+              </div>
+            </div>
           )}
         />
       )}
