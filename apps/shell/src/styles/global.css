@@ -1,0 +1,23 @@
+/*
+ * Reset del documento. antd estiliza sus componentes pero no el <body>,
+ * y el margin de 8px que trae el navegador por defecto despegaba el header
+ * de los bordes de la ventana.
+ */
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  /* Igual a `colorBgBase` en src/theme.ts: cubre el area de overscroll. */
+  background: #0d1117;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* El tema es oscuro: que los scrollbars y los controles nativos lo acompanen. */
+:root {
+  color-scheme: dark;
+}

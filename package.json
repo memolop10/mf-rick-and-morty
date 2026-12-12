@@ -1,0 +1,23 @@
+{
+  "name": "rick-and-morty-microfrontends",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rick and Morty explorer built with Webpack 5 Module Federation, React, TypeScript and Ant Design",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n characters,detail,shell -c green,magenta,cyan \"npm:dev -w @rm/mf-characters\" \"npm:dev -w @rm/mf-character-detail\" \"npm:dev -w @rm/shell\"",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

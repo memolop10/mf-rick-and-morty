@@ -1,0 +1,11 @@
+{
+  "name": "@rm/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Contracts and utilities shared by the shell and the microfrontends",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
