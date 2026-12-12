@@ -58,7 +58,11 @@ module.exports = (_env, argv) => {
           react: { singleton: true, requiredVersion: deps.react },
           'react-dom': { singleton: true, requiredVersion: deps['react-dom'] },
           antd: { singleton: true, requiredVersion: deps.antd },
-          '@ant-design/icons': { singleton: true, requiredVersion: deps['@ant-design/icons'] },
+          // @ant-design/icons NO se comparte a proposito: declarar un barrel
+          // como shared obliga a webpack a empaquetar el paquete entero (~1600
+          // iconos) porque el tree-shaking no puede actuar sobre la entrada
+          // compartida. Cada app se lleva solo los iconos que usa, y al ser SVG
+          // sin estado no hay riesgo de singleton como con React o antd.
           '@tanstack/react-query': { singleton: true, requiredVersion: deps['@tanstack/react-query'] },
         },
       }),
