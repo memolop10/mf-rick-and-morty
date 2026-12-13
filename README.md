@@ -56,9 +56,9 @@ las rutas dentro de cada `netlify.toml` son relativas a la raíz
 
 | Sitio | package directory | publica |
 |---|---|---|
-| `rm-shell` | `apps/shell` | `apps/shell/dist` |
-| `rm-characters` | `apps/mf-characters` | `apps/mf-characters/dist` |
-| `rm-character-detail` | `apps/mf-character-detail` | `apps/mf-character-detail/dist` |
+| [`mf-rickandmorty`](https://mf-rickandmorty.netlify.app) | `apps/shell` | `apps/shell/dist` |
+| [`mf-rickandmorty-characters`](https://mf-rickandmorty-characters.netlify.app) | `apps/mf-characters` | `apps/mf-characters/dist` |
+| [`mf-rickandmorty-detail`](https://mf-rickandmorty-detail.netlify.app) | `apps/mf-character-detail` | `apps/mf-character-detail/dist` |
 
 **Los remotes se despliegan primero.** El shell resuelve sus URLs en *build time*
 (`CHARACTERS_REMOTE_URL` y `CHARACTER_DETAIL_REMOTE_URL` en

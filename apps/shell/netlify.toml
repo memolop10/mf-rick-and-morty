@@ -15,8 +15,8 @@
   # Las lee webpack.config.js en BUILD TIME para armar los remotes de
   # ModuleFederationPlugin. Consecuencia: si una de estas URLs cambia, hay que
   # redesplegar el shell; redesplegar el remote no basta.
-  CHARACTERS_REMOTE_URL = "https://rm-characters.netlify.app"
-  CHARACTER_DETAIL_REMOTE_URL = "https://rm-character-detail.netlify.app"
+  CHARACTERS_REMOTE_URL = "https://mf-rickandmorty-characters.netlify.app"
+  CHARACTER_DETAIL_REMOTE_URL = "https://mf-rickandmorty-detail.netlify.app"
 
 # El shell es dueno del router (BrowserRouter). Sin este fallback, entrar
 # directo o recargar en /characters/42 devuelve el 404 de Netlify en vez de la
