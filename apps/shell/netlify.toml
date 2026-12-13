@@ -1,0 +1,27 @@
+# Sitio Netlify: rm-shell  (package directory = apps/shell)
+#
+# El base directory se deja en la raiz del repo a proposito: npm workspaces
+# necesita instalar desde ahi para resolver el lockfile unico y el symlink a
+# @rm/shared, que no existe en el registro. Por eso todas las rutas de este
+# archivo son relativas a la raiz, no a apps/shell.
+[build]
+  command = "npm run build -w @rm/shell"
+  publish = "apps/shell/dist"
+  # Path filter: un cambio en un remote NO reconstruye el shell, que es el
+  # sentido de componer en runtime. Exit 0 = build saltado.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF apps/shell packages/shared"
+
+[build.environment]
+  # Las lee webpack.config.js en BUILD TIME para armar los remotes de
+  # ModuleFederationPlugin. Consecuencia: si una de estas URLs cambia, hay que
+  # redesplegar el shell; redesplegar el remote no basta.
+  CHARACTERS_REMOTE_URL = "https://rm-characters.netlify.app"
+  CHARACTER_DETAIL_REMOTE_URL = "https://rm-character-detail.netlify.app"
+
+# El shell es dueno del router (BrowserRouter). Sin este fallback, entrar
+# directo o recargar en /characters/42 devuelve el 404 de Netlify en vez de la
+# app. No pisa archivos que existen, asi que los bundles se siguen sirviendo.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,0 +1,12 @@
+# Sitio Netlify: rm-character-detail  (package directory = apps/mf-character-detail)
+#
+# El base directory se deja en la raiz del repo a proposito: npm workspaces
+# necesita instalar desde ahi para resolver el lockfile unico y el symlink a
+# @rm/shared, que no existe en el registro. Por eso todas las rutas de este
+# archivo son relativas a la raiz, no a apps/mf-character-detail.
+[build]
+  command = "npm run build -w @rm/mf-character-detail"
+  publish = "apps/mf-character-detail/dist"
+  # Path filter: reconstruye solo si cambio este remote o el contrato
+  # compartido. Exit 0 (git diff sin diferencias) = build saltado.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF apps/mf-character-detail packages/shared"

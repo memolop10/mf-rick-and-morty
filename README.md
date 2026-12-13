@@ -41,6 +41,43 @@ descarga el `remoteEntry.js` de cada remote en tiempo de ejecución.
 | `npm run build` | build de producción de los tres |
 | `npm run typecheck` | `tsc` en los cuatro paquetes |
 
+## Despliegue
+
+Tres sitios de Netlify desde este mismo monorepo, uno por app. Cada uno lleva su
+`netlify.toml` junto al `package.json`, y el sitio se configura con **package
+directory** (`apps/shell`, `apps/mf-characters`, `apps/mf-character-detail`)
+dejando el **base directory en la raíz**.
+
+Esto último no es cosmético: con el base en la raíz, Netlify corre el
+`npm install` ahí, que es lo único que resuelve el lockfile único y el symlink a
+`@rm/shared` — un paquete privado que no existe en el registro. Como contrapartida,
+las rutas dentro de cada `netlify.toml` son relativas a la raíz
+(`publish = "apps/shell/dist"`, no `"dist"`).
+
+| Sitio | package directory | publica |
+|---|---|---|
+| `rm-shell` | `apps/shell` | `apps/shell/dist` |
+| `rm-characters` | `apps/mf-characters` | `apps/mf-characters/dist` |
+| `rm-character-detail` | `apps/mf-character-detail` | `apps/mf-character-detail/dist` |
+
+**Los remotes se despliegan primero.** El shell resuelve sus URLs en *build time*
+(`CHARACTERS_REMOTE_URL` y `CHARACTER_DETAIL_REMOTE_URL` en
+`apps/shell/netlify.toml`), así que necesita que respondan en esas URLs exactas y
+hay que redesplegarlo si alguna cambia. Redesplegar el remote no basta.
+
+**No hacen falta cabeceras CORS.** Module Federation baja `remoteEntry.js` y sus
+chunks inyectando `<script>`, sin atributo `crossorigin`, así que cruzan orígenes
+sin preflight. El `Access-Control-Allow-Origin` de los `devServer` está por el dev
+server, no por MF.
+
+**El shell necesita fallback SPA** (`/* → /index.html 200`): es dueño del
+`BrowserRouter`, y sin eso recargar en `/characters/42` da el 404 de Netlify. Los
+remotes no lo llevan porque no tienen router.
+
+**Limitación conocida:** los *deploy previews* del shell apuntan a los remotes de
+producción, porque las URLs van horneadas. Un PR sobre un remote no se ve en el
+preview del shell.
+
 ## Decisiones de diseño
 
 **Filtrado en el servidor.** La API acepta `?name=&status=&species=&gender=`,
@@ -94,5 +131,5 @@ lockfile mantiene en bloque las versiones de los singletons compartidos.
 ## Pendiente
 
 - Tests (Vitest + Testing Library)
-- CI con *path filters*: que un cambio en un remote solo reconstruya y
-  despliegue ese remote
+- CI en los PR: `typecheck` y tests antes del merge. El *path filter* de
+  despliegue ya lo resuelve el `build.ignore` de cada `netlify.toml`
