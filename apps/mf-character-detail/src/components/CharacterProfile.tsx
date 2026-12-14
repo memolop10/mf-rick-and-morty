@@ -1,6 +1,7 @@
 import { Card, Descriptions, Tag, Typography, theme } from 'antd';
 import { EnvironmentOutlined, GlobalOutlined } from '@ant-design/icons';
 import type { Character, CharacterStatus } from '@rm/shared';
+import CharacterImage from './CharacterImage';
 
 const { Title, Text } = Typography;
 
@@ -52,11 +53,11 @@ export default function CharacterProfile({ character }: { character: Character }
 
   return (
     <Card styles={{ body: { display: 'flex', flexWrap: 'wrap', gap: token.marginLG } }}>
-      <img
+      <CharacterImage
         src={character.image}
         alt={character.name}
-        width={300}
-        height={300}
+        // La ficha tiene una sola imagen y es el contenido: nada que diferir.
+        loading="eager"
         style={{
           width: 240,
           aspectRatio: '1 / 1',

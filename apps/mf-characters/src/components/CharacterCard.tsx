@@ -1,5 +1,6 @@
 import { Card, Tag, Typography, theme } from 'antd';
 import type { Character, CharacterStatus } from '@rm/shared';
+import CharacterImage from './CharacterImage';
 
 const { Text } = Typography;
 
@@ -43,12 +44,10 @@ export default function CharacterCard({ character, onSelect }: CharacterCardProp
       onClick={onSelect ? () => onSelect(character.id) : undefined}
       styles={{ body: { padding: token.paddingSM } }}
       cover={
-        <img
+        <CharacterImage
           src={character.image}
           alt={character.name}
           loading="lazy"
-          width={300}
-          height={300}
           style={{
             // Caja de proporcion fija: la imagen reserva su sitio antes de
             // cargar, asi el grid no da saltos al ir llegando.
