@@ -60,6 +60,27 @@ las rutas dentro de cada `netlify.toml` son relativas a la raíz
 | [`mf-rickandmorty-characters`](https://mf-rickandmorty-characters.netlify.app) | `apps/mf-characters` | `apps/mf-characters/dist` |
 | [`mf-rickandmorty-detail`](https://mf-rickandmorty-detail.netlify.app) | `apps/mf-character-detail` | `apps/mf-character-detail/dist` |
 
+**Trampa del importador.** Al crear el sitio, el campo *Project to deploy* **es**
+el package directory. Si se deja sin elegir, el build no falla: Netlify lee los
+workspaces, adivina `npm run build -w <app>` y `apps/<app>/dist`, y el sitio
+despliega bien. Pero el `netlify.toml` nunca se lee, así que el `build.ignore`,
+los redirects y las variables de entorno quedan muertos **en silencio**. La señal
+está en el log del deploy:
+
+```
+❯ Config file
+  No config file was defined: using default values.   ← mal
+  /opt/build/repo/apps/shell/netlify.toml             ← bien
+```
+
+Se arregla sin recrear el sitio: *Build settings → Configure →* rellenar
+*Package directory* y **vaciar** *Build command* y *Publish directory*, para que
+la única fuente de verdad sea el `netlify.toml`.
+
+**La versión de Node la manda `.nvmrc`**, no el selector del dashboard
+(`Attempting Node.js version '22' from .nvmrc` en el log). El `engines` del
+`package.json` Netlify no lo mira.
+
 **Los remotes se despliegan primero.** El shell resuelve sus URLs en *build time*
 (`CHARACTERS_REMOTE_URL` y `CHARACTER_DETAIL_REMOTE_URL` en
 `apps/shell/netlify.toml`), así que necesita que respondan en esas URLs exactas y
