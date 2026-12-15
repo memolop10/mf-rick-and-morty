@@ -1,0 +1,41 @@
+name: CI
+
+# Netlify ya construye y despliega cada sitio por su cuenta; esto es la red de
+# seguridad de los PR: que nada entre a main sin typecheck, tests y build.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Un push nuevo al mismo PR cancela la tanda anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: typecheck + tests + build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # `ci` y no `install`: instala exactamente lo del lockfile, que es lo
+      # que mantiene una sola version de los singletons compartidos.
+      - run: npm ci
+
+      # Un solo tsc por paquete detecta al instante un cambio de contrato en
+      # @rm/shared que rompa al shell o a los remotes.
+      - run: npm run typecheck
+
+      - run: npm test
+
+      # El build real de los tres bundles: si Module Federation se rompe
+      # (un singleton mal declarado, un remote sin exponer), sale aqui.
+      - run: npm run build

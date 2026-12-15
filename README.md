@@ -40,6 +40,8 @@ descarga el `remoteEntry.js` de cada remote en tiempo de ejecución.
 | `npm run dev` | los tres dev servers en paralelo |
 | `npm run build` | build de producción de los tres |
 | `npm run typecheck` | `tsc` en los cuatro paquetes |
+| `npm test` | Vitest en todos los paquetes, una pasada |
+| `npm run test:watch` | lo mismo, en modo watch |
 
 ## Despliegue
 
@@ -149,8 +151,33 @@ lockfile mantiene en bloque las versiones de los singletons compartidos.
 | Personaje inexistente o ruta inválida | `Result` 404 |
 | Fallan los episodios pero no el personaje | la ficha se sigue viendo; solo degrada esa sección |
 
+## Tests y CI
+
+Vitest + Testing Library, con una sola instalación en la raíz: `vitest.config.mts`
+declara un *project* por paquete (`shared` en entorno node, el remote de personajes
+y el shell en jsdom), así `npm test` los corre todos de una vez y el lockfile
+mantiene una única versión de jsdom y Testing Library en vez de cuatro. Los tests
+viven junto al código, dentro de `src`, así que el `tsc` de cada paquete también
+los typechequea.
+
+Son pocos a propósito: cubren lo que de verdad puede romperse en silencio.
+
+| Test | Qué protege |
+|---|---|
+| `api/characters.test.ts` | el query string descarta los filtros vacíos (`?status=` responde 404); el 404 de "sin coincidencias" se traduce a lista vacía, pero un 5xx o un fallo de red no |
+| `api/episodes.test.ts` | los N episodios de un personaje son **una** petición, y con un solo id la API devuelve un objeto en vez de un array |
+| `useDebouncedValue.test.ts` | escribir cuatro letras seguidas no dispara cuatro peticiones |
+| `CharactersGrid.test.tsx` | 20 skeletons del tamaño real mientras carga; el clic emite el id al shell |
+| `FiltersBar.test.tsx` | "Limpiar" solo aparece con algún filtro puesto; el contador concuerda en singular y plural |
+| `RemoteBoundary.test.tsx` | un remote que revienta no se lleva por delante al resto del shell |
+
+`.github/workflows/ci.yml` corre `typecheck`, `test` y `build` en cada PR a `main`
+y en cada push a `main`. El `build` entra porque es donde aparece una rotura de
+Module Federation (un singleton mal declarado, un remote sin exponer). El
+despliegue no lo toca el CI: cada sitio de Netlify construye lo suyo y el *path
+filter* lo resuelve el `build.ignore` de su `netlify.toml`.
+
 ## Pendiente
 
-- Tests (Vitest + Testing Library)
-- CI en los PR: `typecheck` y tests antes del merge. El *path filter* de
-  despliegue ya lo resuelve el `build.ignore` de cada `netlify.toml`
+- Tests del remote de detalle (`mf-character-detail`): todavía no tiene su
+  *project* en `vitest.config.mts`; añadirlo es una línea
